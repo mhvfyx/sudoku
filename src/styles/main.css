@@ -88,7 +88,6 @@ body.left #tools { order: 2; }
   min-height: 52px; border-radius: 12px; background: var(--key); display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--muted); padding: 4px;
 }
-#tools button:last-child { grid-column: span 2; }
 #tools svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #tools button.on { background: var(--key-on); color: var(--key-on-ink); }
 #tools button.on svg { stroke: var(--key-on-ink); }
@@ -113,8 +112,7 @@ body.left #tools { order: 2; }
   body.left main { flex-direction: row-reverse; }
   body.left #tools { order: 0; }
   #tools { grid-template-columns: repeat(3, 1fr); }
-  #tools button:last-child { grid-column: span 2; }
-  #keypad button { min-height: 80px; font-size: 32px; }
+    #keypad button { min-height: 80px; font-size: 32px; }
 }
 
 /* overlay */

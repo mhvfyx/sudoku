@@ -17,7 +17,7 @@ export function renderBoard(el, g, ui, V = CLASSIC) {
     if (hd && ui.settings.highlightSame && v === hd) cls.push('same');
     if (i === sel) cls.push('sel');
     if (g.puzzle[i]) cls.push('given'); else if (v) cls.push('user');
-    if (bad.has(i)) cls.push('bad');
+    if (bad.has(i) || (v && ui.wrong?.get(i) === v)) cls.push('bad');
     let inner = '';
     if (v) inner = v;
     else {

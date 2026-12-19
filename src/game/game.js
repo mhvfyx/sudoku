@@ -71,6 +71,12 @@ function replay(g, from, to, side) {
 export const undo = g => !g.done && replay(g, 'history', 'future', 'before');
 export const redo = g => replay(g, 'future', 'history', 'after');
 
+/** "Vérifier": cells holding a digit that differs from the solution. Counts as an aid. */
+export function check(g) {
+  g.aids.checks++;
+  return g.values.flatMap((v, i) => (v && v !== g.solution[i] ? [i] : []));
+}
+
 /** How many of each digit are still to place (index 1..9). */
 export function remaining(g) {
   const r = new Array(10).fill(9);

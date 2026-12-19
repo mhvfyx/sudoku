@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parse, bit } from '../src/engine/grid.js';
-import { newGame, setValue, toggleNote, erase, undo, redo, remaining } from '../src/game/game.js';
+import { newGame, setValue, toggleNote, erase, undo, redo, remaining, check } from '../src/game/game.js';
 
 const puzzle = parse('530070000600195000098000060800060003400803001700020006060000280000419005000080079');
 const solution = parse('534678912672195348198342567859761423426853791713924856961537284287419635345286179');
@@ -61,4 +61,15 @@ test('mistakes, remaining counts, win, and JSON round-trip', () => {
   assert.equal(setValue(g, 2, 1), false);
   const copy = JSON.parse(JSON.stringify(g));
   assert.deepEqual(copy, g);
+});
+
+test('check lists wrong digits only and counts as an aid', () => {
+  const g = fresh();
+  setValue(g, 2, 9); // wrong (solution 4)
+  setValue(g, 3, 6); // right
+  assert.deepEqual(check(g), [2]);
+  assert.equal(g.aids.checks, 1);
+  setValue(g, 2, 4);
+  assert.deepEqual(check(g), []);
+  assert.equal(g.aids.checks, 2);
 });

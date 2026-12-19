@@ -1,5 +1,5 @@
 import { generate } from '../engine/generator.js';
-import { newGame, setValue, toggleNote, erase, undo, redo, remaining, isGiven } from '../game/game.js';
+import { newGame, setValue, toggleNote, erase, undo, redo, remaining, isGiven, check } from '../game/game.js';
 import { load, save } from '../game/storage.js';
 import { renderBoard } from './board.js';
 
@@ -11,7 +11,7 @@ const settings = {
   ...load('settings', {}),
 };
 let g = load('game', null);
-const ui = { selected: -1, lockedDigit: 0, entry: 'value', noteKind: 'center', input: load('input', 'cell'), settings };
+const ui = { selected: -1, lockedDigit: 0, entry: 'value', noteKind: 'center', input: load('input', 'cell'), settings, wrong: new Map() };
 
 const LEVELS = [
   [1, 'Facile', 'Singles'],
@@ -79,8 +79,26 @@ const TOOLS = {
   redo: () => g && redo(g) && changed(),
   erase: () => g && ui.selected >= 0 && erase(g, ui.selected) && changed(),
   entry: cycleEntry,
+  check: () => {
+    if (!g || g.done) return;
+    const bad = check(g);
+    ui.wrong = new Map(bad.map(i => [i, g.values[i]]));
+    save('game', g);
+    buzz(bad.length ? 40 : 8);
+    render();
+    flash('check-label', bad.length ? `${bad.length} erreur${bad.length > 1 ? 's' : ''}` : 'Aucune erreur');
+  },
   input: () => { ui.input = ui.input === 'cell' ? 'digit' : 'cell'; ui.lockedDigit = 0; save('input', ui.input); render(); },
 };
+
+// shows a short result on a tool button, then restores its label
+let flashTimer = null;
+function flash(id, text) {
+  const el = $(id), label = el.dataset.label ??= el.textContent;
+  el.textContent = text;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { el.textContent = label; }, 2000);
+}
 
 // ---------- events ----------
 board.addEventListener('pointerdown', e => {
@@ -203,7 +221,7 @@ async function start(level) {
   const r = await generateAsync(level);
   if (!r) { openSheet('Échec', '<p>Aucune grille trouvée, réessaie.</p><div class="list"><button data-back>Retour</button></div>'); $('sheet-body').onclick = showMenu; return; }
   g = newGame(r);
-  ui.selected = -1; ui.lockedDigit = 0; ui.entry = 'value';
+  ui.selected = -1; ui.lockedDigit = 0; ui.entry = 'value'; ui.wrong = new Map();
   save('game', g);
   closeSheet();
   render();

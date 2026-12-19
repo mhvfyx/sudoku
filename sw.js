@@ -1,6 +1,6 @@
 // Cache-first: the whole app works offline after the first visit.
 // Bump VERSION on every deploy, or phones keep the old files.
-const VERSION = 'sudoku-v1';
+const VERSION = 'sudoku-v2';
 const FILES = [
   './',
   'index.html',
